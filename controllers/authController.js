@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import User  from "../models/User.js"; 
-
+import jwt from "jsonwebtoken";
 export async function register(req,res){
  const{fullName,email,mobile,location,password}=req.body;
 
@@ -27,4 +27,31 @@ export async function register(req,res){
         email:newUser.email,
     },
  });
+}
+export async function login(req,res){
+   const{emailOrMobile , password}=req.body;
+   if(!emailOrMobile || !password){
+      return res.status(400).json({message:"Please fill in all the details"});
+   }
+   const user = await User.findOne({
+      $or:[{email:emailOrMobile},{mobile:emailOrMobile}],
+       }).select("+password");
+     if(!user){
+      return res.status(401).json({message:"Wrong email or mobile number or password"});
+     }
+     const isMatch = await bcrypt.compare(password, user.password);
+     if(!isMatch){
+      return res.status(401).json({message:"Wrong email or mobile number or password"});
+     }
+     const token = jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:"7d"});
+
+     return res.status(200).json({
+      message:"Login successful",token,
+      user:{
+         id:user._id,
+         fullName:user.fullName,
+         email:user.email,
+         role:user.role,
+      },
+     });
 }

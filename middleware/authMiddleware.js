@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
 export function checktoken(req,res,next){
       const header  = req.headers.authorization;
@@ -14,4 +15,13 @@ export function checktoken(req,res,next){
       }catch(error){
         return res.status(401).json({message:"Please log in first"});
       }
+     
 }
+     export async function checkadmin(req,res,next){
+        const user = await User.findById(req.userId);
+
+        if(!user||user.role!=="admin"){
+          return res.status(403).json({mesaage:"Only admin is allowed"})
+        }
+        next();
+        }

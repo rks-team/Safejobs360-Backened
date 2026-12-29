@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import authRoutes from "./routes/authRoutes.js";
+import jobRoutes from "./routes/jobRoutes.js";
 
 dotenv.config({ path: ".env.local", quiet: true });
 
@@ -16,6 +17,8 @@ app.use(cors({ origin: CLIENT_URL }));
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/jobs", jobRoutes);
+
 
 app.get("/api/health", (req, res) => {
   res.json({
